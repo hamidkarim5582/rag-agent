@@ -7,7 +7,7 @@ from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemM
 
 from agent.prompt import SYSTEM_PROMPT
 from people import Employee
-from settings import DOCUMENTS, model
+from settings import model
 
 KEEP_MESSAGES = 10  # how much of the conversation the model gets back
 
@@ -34,12 +34,7 @@ def stream_model(messages: list[AnyMessage]) -> Iterator[dict]:
     print(f"[{tokens_in} tokens in]", flush=True)
 
 
-# Every Markdown document, one after another, in one long text.
-def all_documents() -> str:
-    paths = sorted(DOCUMENTS.glob("*.md"))
-    return "\n\n".join(path.read_text() for path in paths)
-
-
 def answer(question: str, employee: Employee, history: list[dict]) -> Iterator[dict]:
-    prompt = f"{SYSTEM_PROMPT}\n\nThe company's documents:\n\n{all_documents()}"
-    return stream_model([SystemMessage(prompt), *to_messages(history), HumanMessage(question)])
+    return stream_model(
+        [SystemMessage(SYSTEM_PROMPT), *to_messages(history), HumanMessage(question)]
+    )
